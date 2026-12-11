@@ -9,6 +9,7 @@ import {
 import { getState, setState, subscribe, updateChat, updateMember, updateMessage, bumpChat, newChat, toast } from './store.js';
 import { ring, ringback, stopTones, blip } from './tones.js';
 import { saveChat, forgetChat, deleteVault, isUnlocked, saveProfile } from './vault.js';
+import { PUBLIC_URL, isHidden, onHostVisibility } from './env.js';
 import { TunedPeerConnection, AUDIO_CONSTRAINTS, CAMERA_CONSTRAINTS, SCREEN_CONSTRAINTS, setCallSize, readStats } from './rtc.js';
 
 export const APP_ID = 'torrentory-messenger-v1';
@@ -53,9 +54,10 @@ export async function startApp({ saved = [] } = {}) {
   if (!getState().active && getState().order.length) setActive(getState().order[0]);
   window.addEventListener('focus', () => markSeen());
   document.addEventListener('visibilitychange', () => markSeen());
+  onHostVisibility(() => markSeen());
 }
 
-export const linkFor = (secret, name) => `${location.origin}${location.pathname}#${secret}${name ? '.' + b64u(utf8(name)) : ''}`;
+export const linkFor = (secret, name) => `${PUBLIC_URL}#${secret}${name ? '.' + b64u(utf8(name)) : ''}`;
 
 export async function openChat({ secret, name }, { focus = true, saved = null, ephemeral = false, test = false } = {}) {
   const id = chatIdOf(secret);
@@ -302,7 +304,7 @@ function onMsg(c, o, bin, fromMid) {
     events.dispatchEvent(new CustomEvent('message', { detail: { chatId: c.id, m } }));
     updateMember(c.id, o.mid, { typingUntil: 0 });
     const st = getState();
-    if (st.active !== c.id || document.hidden) { updateChat(c.id, (x) => ({ unread: x.unread + 1 })); blip(); }
+    if (st.active !== c.id || isHidden()) { updateChat(c.id, (x) => ({ unread: x.unread + 1 })); blip(); }
     markSeen(c.id);
   }
 }
@@ -377,7 +379,7 @@ export function typing() {
 
 export function markSeen(id = getState().active) {
   const c = conn(id);
-  if (document.hidden || !c || getState().active !== id) return;
+  if (isHidden() || !c || getState().active !== id) return;
   updateChat(id, (x) => (x.unread ? { unread: 0 } : {}));
   const msgs = getState().chats[id]?.messages || [];
   const last = msgs[msgs.length - 1];

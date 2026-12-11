@@ -3,6 +3,11 @@
   "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Torrentory uses the microphone for voice messages and calls in Messages.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>Torrentory uses the camera for video calls in Messages.</string>
+
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>

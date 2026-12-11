@@ -664,3 +664,23 @@ button.head-text:hover { background: var(--soft); }
   .hiw.floating { position: relative; left: auto; bottom: auto; display: flex; justify-content: center; margin: 0 0 18px; }
   .hiw.floating .hiw-pop { left: 50%; transform: translateX(-50%); }
 }
+
+/* ---------- first run: the app window with the profile setup in it ---------- */
+.landing.as-app { overflow: hidden; }
+.as-app .app { flex: 1; min-height: 0; }
+.as-app .lights { display: none; }
+.setup-main { overflow: hidden; }
+.setup-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: clamp(24px, 6vh, 64px) 24px 32px; }
+.setup-scroll > * { flex: none; width: 100%; max-width: 520px; }
+.setup-intro { margin-bottom: 20px; }
+.setup-intro h1 { font-size: 22px; letter-spacing: -.03em; }
+.setup-intro p { margin: 6px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.setup-scroll .specs { text-align: left; }
+.setup-me { gap: 10px; padding: 10px 12px; color: var(--muted); font-size: 13.5px; }
+.pe-current.small { width: 28px; height: 28px; }
+.setup-me-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--fg); }
+@media (max-width: 760px) { .setup-scroll { padding: 20px 16px 24px; } }
+
+/* ---------- inside the Torrentory desktop app (?embed=1): edge to edge, the app draws the frame ---------- */
+.embedded .app { padding: 0; }
+.embedded .window { border: 0; border-radius: 0; }

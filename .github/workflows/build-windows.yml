@@ -19,6 +19,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -29,7 +32,9 @@ jobs:
           workspaces: src-tauri
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npm ci --prefix web
 
       - name: Build x64 NSIS installer and signed updater
         env:

@@ -12,6 +12,7 @@ import { scryptAsync } from '@noble/hashes/scrypt.js';
 import { b64u, utf8, fromUtf8, rand, deriveRoom, sealRoom, openRoom } from './crypto.js';
 import { getState, setState, toast } from './store.js';
 import { APP_ID, openChat } from './session.js';
+import { PUBLIC_URL } from './env.js';
 import { blip } from './tones.js';
 
 const CODE_TTL = 30 * 60 * 1000;
@@ -143,4 +144,4 @@ export function cancelJoin() {
   setState({ joining: null });
 }
 
-export const shareText = (code) => `Join me on Torrentory Messenger with the code ${code}\n${location.origin}${location.pathname}#c=${code}`;
+export const shareText = (code) => `Join me on Torrentory Messenger with the code ${code}\n${PUBLIC_URL}#c=${code}`;

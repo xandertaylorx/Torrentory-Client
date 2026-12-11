@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { EMBED, PUBLIC_URL } from '../lib/env.js';
 import QRCode from 'qrcode';
 import { useStore, useChat, setState, getState, toast } from '../lib/store.js';
 import { leaveChat, startCall, joinCall, renameChat, setProfile, setActive, openChat, burnAll, setKeep, currentProfile, saveSession, setTtl, TTL_OPTIONS } from '../lib/session.js';
@@ -67,9 +68,11 @@ function ChatList({ theme, toggleTheme }) {
   return (
     <aside className="sidebar">
       <div className="side-top">
-        <a className="brand" href="/" title="Torrentory home"><BrandMark size={18} />Torrentory<span className="product">Messenger</span></a>
+        {EMBED
+          ? <span className="brand">Chats</span>
+          : <a className="brand" href="/" title="Torrentory home"><BrandMark size={18} />Torrentory<span className="product">Messenger</span></a>}
         <span className="spacer" />
-        <button className="icon-btn sm" onClick={toggleTheme} aria-label="Toggle theme"><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} /></button>
+        {!EMBED && <button className="icon-btn sm" onClick={toggleTheme} aria-label="Toggle theme"><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} /></button>}
         <button className="btn sm square" onClick={() => setState({ sheet: 'new' })} aria-label="New chat or join" title="New chat or join with a code"><Icon name="edit" size={14} /></button>
       </div>
       <LockedVaultRow />
@@ -333,7 +336,7 @@ function InviteSheet() {
   const [showLink, setShowLink] = useState(false);
   useEffect(() => { if (active) shareCode(active); }, [active]);
   const code = entry?.code;
-  const codeLink = code ? `${location.origin}${location.pathname}#c=${code}` : '';
+  const codeLink = code ? `${PUBLIC_URL}#c=${code}` : '';
   useEffect(() => {
     if (!codeLink) return;
     const dark = document.documentElement.dataset.theme === 'dark';

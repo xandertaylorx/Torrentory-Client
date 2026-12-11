@@ -20,7 +20,7 @@ Updates are checked on launch. When one is available, choose **Update and restar
 
 - Root, `src/`, `src-tauri/`: the desktop client.
 - `web/`: the client-only marketing and download site. See [website setup](web/README.md).
-- `web/messenger/`: Torrentory Messenger, the peer-to-peer encrypted chat served at `/chat`. See [its README](web/messenger/README.md).
+- `web/messenger/`: Torrentory Messenger, the peer-to-peer encrypted chat served at `/chat` and built into the desktop app's Messages view. See [its README](web/messenger/README.md).
 - `scripts/`: macOS installation and release packaging.
 - [RELEASE.md](RELEASE.md): distribution and release maintenance.
 
@@ -39,6 +39,7 @@ Working in the first vertical slice:
 - Persistent torrent session with fast resume after restart
 - Persistent settings, light/dark/system appearance, native file dialogs, notifications, single instance, deep links, and restored window state
 - Minimal detail view for files, trackers, peer state, transfer totals, ratio, and location
+- Messages: Torrentory Messenger built in, for peer-to-peer, end-to-end encrypted chats, voice notes and calls with no accounts. Invites work with people on torrentory.com/chat
 
 Global download and upload limits apply immediately when settings are saved. Changing the listening port takes effect after restart. Relocating an already-started torrent and dock progress remain planned. macOS Apple Silicon and Windows x64 installers are available on GitHub Releases.
 
@@ -63,6 +64,7 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) and [SECURITY.md](./SECURITY.md).
 ```bash
 cd Torrentory-Client
 npm install
+npm install --prefix web   # the Messages view bundles web/messenger and its dependencies
 npm run tauri dev
 ```
 

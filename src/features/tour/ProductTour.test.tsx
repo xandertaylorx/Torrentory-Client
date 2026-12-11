@@ -33,8 +33,8 @@ it("navigates relevant steps, supports jumping back and finishes", () => {
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   expect(screen.getByRole("heading", { name: "Share your own files" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
-  expect(screen.getByText("Quick tour · 2 of 7")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Go to step 7" }));
+  expect(screen.getByText("Quick tour · 2 of 8")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Go to step 8" }));
   expect(screen.getByRole("heading", { name: "Stay up to date" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Done" }));
   expect(onClose).toHaveBeenCalledOnce();
@@ -45,9 +45,9 @@ it("handles arrows and Escape without triggering app shortcuts", () => {
   const appKey = vi.fn();
   window.addEventListener("keydown", appKey);
   fireEvent.keyDown(window, { key: "ArrowRight" });
-  expect(screen.getByText("Quick tour · 2 of 7")).toBeTruthy();
+  expect(screen.getByText("Quick tour · 2 of 8")).toBeTruthy();
   fireEvent.keyDown(window, { key: "ArrowLeft" });
-  expect(screen.getByText("Quick tour · 1 of 7")).toBeTruthy();
+  expect(screen.getByText("Quick tour · 1 of 8")).toBeTruthy();
   fireEvent.keyDown(window, { key: "o", metaKey: true });
   fireEvent.keyDown(window, { key: "n", ctrlKey: true, shiftKey: true });
   fireEvent.keyDown(window, { key: ",", metaKey: true });
@@ -85,7 +85,7 @@ it("measures targets, centers missing ones and never renders negative SVG dimens
   open();
   fireEvent.click(screen.getByRole("button", { name: "Next" }));
   await waitFor(() => expect(parseFloat(document.querySelector("svg rect[rx]")!.getAttribute("width")!)).toBe(112));
-  for (let i = 3; i <= 7; i++) {
+  for (let i = 3; i <= 8; i++) {
     fireEvent.click(screen.getByRole("button", { name: `Go to step ${i}` }));
     document.querySelectorAll("svg rect[rx]").forEach(rect => {
       expect(parseFloat(rect.getAttribute("width")!)).toBeGreaterThanOrEqual(0);
@@ -104,5 +104,5 @@ it("skips without completing and restarts from the beginning when replayed", () 
   expect(first.onClose).toHaveBeenCalledOnce();
   first.unmount();
   open();
-  expect(screen.getByText("Quick tour · 1 of 7")).toBeTruthy();
+  expect(screen.getByText("Quick tour · 1 of 8")).toBeTruthy();
 });

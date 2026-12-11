@@ -19,6 +19,10 @@ The engine is embedded in the Tauri Rust process. Torrentory Client does not sta
 
 The initial list is loaded with a Tauri command. After that, the backend emits `torrentory://snapshot` events every 750 ms so progress does not depend on UI polling. Native open/drop/deep-link events are normalized to `TorrentSource`.
 
+## Messages
+
+The Messages view is Torrentory Messenger (`web/messenger/`), the same code served at torrentory.com/chat. The client's Vite build has a second entry, `messenger.html`, that bundles it (its dependencies resolve from `web/node_modules`, so run `npm ci --prefix web` before building). The app shows it in a same-origin iframe with `?embed=1`, created the first time Messages opens and kept alive afterwards so chats and calls stay connected. The frame and the app talk only through `postMessage` on the app's own origin: the app sends the theme and whether Messages is on screen; the messenger reports its unread count and incoming calls. Embedded, every link or invite the messenger shares points at `https://www.torrentory.com/chat`, never the app's local page. Signalling uses public Nostr relays over `wss:` (allowed in the CSP); media and data go peer to peer over WebRTC. On macOS, calls need the microphone and camera usage strings in `Info.plist` and the matching hardened-runtime entitlements in `Entitlements.plist`.
+
 ## Native layer
 
 `TorrentEngine` is an async object-safe trait. The current adapter wraps `librqbit::Api`, which gives stable serializable details and action types while keeping rqbit-specific types out of commands and UI.

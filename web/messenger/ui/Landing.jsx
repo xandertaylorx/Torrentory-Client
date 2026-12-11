@@ -8,6 +8,7 @@ import { joinWithCode, normalizeCode, looksLikeCode } from '../lib/invite.js';
 import { toast, setState, useStore } from '../lib/store.js';
 import { unlockVault, deleteVault } from '../lib/vault.js';
 import { HowItWorks } from './HowItWorks.jsx';
+import { EMBED } from '../lib/env.js';
 
 export function parseInvite(text) {
   const s = String(text || '').trim();
@@ -91,49 +92,75 @@ export function Landing({ theme, toggleTheme }) {
   };
 
   return (
-    <div className="landing">
-      <SiteHeader theme={theme} toggleTheme={toggleTheme} />
-
-      <main className="landing-main">
-        <section className="hero">
-          <span className="eyebrow"><b>Messenger</b> Peer-to-peer, end-to-end encrypted</span>
-          <h1>Messages with nothing to keep.</h1>
-          <p className="lede">No accounts, no servers, no database. Share a three-word code, and when everyone closes the tab the conversation is gone.</p>
-        </section>
-
-        {vault === 'locked' && !fresh ? <UnlockPanel target={target} onFresh={() => setFresh(true)} /> : (
-        <section className="panel setup">
-          <div className="panel-bar">
-            <span className="lights"><i /><i /><i /></span>
-            <span className="panel-title">{target ? 'You have an invite' : 'Your profile'}</span>
-            {target?.code && <span className="panel-note">{target.code}</span>}
-          </div>
-          <div className="panel-body">
-            <ProfileEditor name={name} setName={setName} avatar={avatar} setAvatar={setAvatar} />
-            <div className="divider" />
-            {target ? (
-              <button className="btn primary big" disabled={busy} onClick={() => go(target)}>
-                {busy ? 'Connecting…' : target.code ? 'Continue and knock' : `Join ${target.name || 'chat'}`}
-              </button>
-            ) : (
-              <>
-                <div className="row">
-                  <CodeInput value={code} onChange={setCode} onEnter={() => looksLikeCode(code) && go({ code })} />
-                  <button className="btn primary" disabled={busy || !looksLikeCode(code)} onClick={() => go({ code })}>Join</button>
+    <div className="landing as-app">
+      {!EMBED && <SiteHeader theme={theme} toggleTheme={toggleTheme} />}
+      <div className="app">
+        <div className="window has-active setup-window">
+          <div className="window-body">
+            <aside className="sidebar">
+              <div className="side-top">
+                {EMBED
+                  ? <span className="brand">Chats</span>
+                  : <span className="brand"><BrandMark size={18} />Torrentory<span className="product">Messenger</span></span>}
+                <span className="spacer" />
+                <button className="btn sm square" disabled aria-label="New chat or join" title="Set up your profile first"><Icon name="edit" size={14} /></button>
+              </div>
+              <ul className="chat-list">
+                <li className="list-empty"><p>Your chats will show up here.</p></li>
+              </ul>
+              <div className="me-row setup-me">
+                <span className="pe-current small"><img src={avatarSrc(avatar, name.trim() || 'you')} alt="" /></span>
+                <span className="setup-me-name">{name.trim() || 'You'}</span>
+              </div>
+            </aside>
+            <section className="main setup-main">
+              <div className="setup-scroll">
+                <div className="setup-intro">
+                  <h1>{target ? 'You have an invite' : vault === 'locked' && !fresh ? 'Welcome back' : 'Set up your profile'}</h1>
+                  <p>Peer-to-peer and end-to-end encrypted. No accounts, no servers: share a three-word code to chat.</p>
                 </div>
-                <div className="or"><span>or</span></div>
-                <button className="btn big" disabled={busy} onClick={() => go('new')}>Start a new chat</button>
-              </>
+        {vault === 'locked' && !fresh ? <UnlockPanel target={target} onFresh={() => setFresh(true)} /> : (
+            <section className="panel setup">
+              <div className="panel-bar">
+                <span className="lights"><i /><i /><i /></span>
+                <span className="panel-title">{target ? 'You have an invite' : 'Your profile'}</span>
+                {target?.code && <span className="panel-note">{target.code}</span>}
+              </div>
+              <div className="panel-body">
+                <ProfileEditor name={name} setName={setName} avatar={avatar} setAvatar={setAvatar} />
+                <div className="divider" />
+                {target ? (
+                  <button className="btn primary big" disabled={busy} onClick={() => go(target)}>
+                    {busy ? 'Connecting…' : target.code ? 'Continue and knock' : `Join ${target.name || 'chat'}`}
+                  </button>
+                ) : (
+                  <>
+                    <div className="row">
+                      <CodeInput value={code} onChange={setCode} onEnter={() => looksLikeCode(code) && go({ code })} />
+                      <button className="btn primary" disabled={busy || !looksLikeCode(code)} onClick={() => go({ code })}>Join</button>
+                    </div>
+                    <div className="or"><span>or</span></div>
+                    <button className="btn big" disabled={busy} onClick={() => go('new')}>Start a new chat</button>
+                  </>
+                )}
+              </div>
+              <div className="panel-foot"><span className="sig" />Keys stay on this device. Nothing is sent to a server.{vault === 'locked' && <button className="link small foot-link" onClick={() => setFresh(false)}>Unlock saved chats instead</button>}</div>
+            </section>
             )}
+                <p className="specs">Ed25519 · XChaCha20-Poly1305 · X25519 · AES-256-GCM · WebRTC DTLS</p>
+              </div>
+            </section>
           </div>
-          <div className="panel-foot"><span className="sig" />Your profile lives in this tab only{vault === 'locked' && <button className="link small foot-link" onClick={() => setFresh(false)}>Unlock saved chats instead</button>}</div>
-        </section>
-        )}
-
-        <p className="specs">Ed25519 · XChaCha20-Poly1305 · X25519 · AES-256-GCM · WebRTC DTLS</p>
-      </main>
-      <HowItWorks floating />
-      <footer className="landing-foot"><span>© Torrentory · Built by Crooli</span><span className="dim">Keys stay in this tab. Nothing is sent to a server.</span></footer>
+          <footer className="statusbar">
+            <HowItWorks />
+            <span className="sep">·</span>
+            <span className="sig" />
+            <span>{EMBED ? 'Your profile lives in this app until you quit' : 'Your profile lives in this tab only'}</span>
+            <span className="spacer" />
+            <span className="hide-sm">Torrentory, built by Crooli</span>
+          </footer>
+        </div>
+      </div>
     </div>
   );
 }
