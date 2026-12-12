@@ -97,7 +97,32 @@ export async function saveChat(snapshot) { if (key) await put('chat:' + snapshot
 export async function forgetChat(id) { await del('chat:' + id).catch(() => {}); }
 
 export function lockVault() { key = null; sessionStorage.removeItem(KEY_SLOT); }
+
+// Inside the desktop app everything is kept until you burn it: the vault is opened with a random
+// device key held in the app's own storage instead of a passphrase. Returns the saved chats, or
+// null if this device has a passphrase vault from before (then the normal unlock flow applies).
+const DEVICE_SLOT = 'torrentory.messenger.devicekey';
+export async function openDeviceVault(profile) {
+  let raw = localStorage.getItem(DEVICE_SLOT);
+  const meta = await get('meta').catch(() => null);
+  if (meta && !raw) return null;
+  if (!meta) {
+    const fresh = rand(32);
+    key = await importKey(fresh);
+    localStorage.setItem(DEVICE_SLOT, b64u(fresh));
+    await put('meta', { v: 1, device: true, salt: b64u(rand(16)), check: await seal('ok'), profile: await seal(profile) });
+    return { profile, chats: [] };
+  }
+  try {
+    const k = await importKey(unb64u(raw));
+    if ((await open(meta.check, k)) !== 'ok') return null;
+    key = k;
+    return readAll(meta);
+  } catch { return null; }
+}
+
 export async function deleteVault() {
   lockVault();
+  localStorage.removeItem(DEVICE_SLOT);
   await new Promise((resolve) => { const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = () => resolve(); });
 }

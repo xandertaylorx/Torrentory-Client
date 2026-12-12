@@ -1,4 +1,4 @@
-import './lib/env.js';
+import { EMBED } from './lib/env.js';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/geist/400.css';
 import '@fontsource/geist/500.css';
@@ -18,7 +18,7 @@ const TEST = /\/chat\/test\/?$/.test(location.pathname);
 // already set up in this tab (e.g. a refresh): reconnect every chat, then follow any link that was opened
 async function boot() {
   let saved = [];
-  if (getState().vault === 'none' && await hasVault()) {
+  if (!EMBED && getState().vault === 'none' && await hasVault()) {
     const r = await resumeVault();       // this tab unlocked earlier: no need to ask again
     if (r) { saved = r.chats; setState({ vault: 'unlocked' }); } else setState({ vault: 'locked' });
   }

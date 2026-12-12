@@ -1,6 +1,6 @@
 [package]
 name = "torrentory-client"
-version = "0.1.12"
+version = "0.1.13"
 description = "A minimal, native BitTorrent client from Torrentory"
 authors = ["Torrentory"]
 edition = "2021"

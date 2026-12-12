@@ -447,7 +447,7 @@ function KeepSection({ chat }) {
       <label className={`toggle-row ${chat.kept ? 'on' : ''}`}>
         <span className="toggle-text">
           <b>Keep a copy on this device</b>
-          <small>Saves this chat, its photos and voice notes in this browser, locked with your passphrase, so you can reopen it later. Everyone in the chat is told.</small>
+          <small>{EMBED ? 'Torrentory keeps this chat, its photos and voice notes encrypted in the app, so it’s here next time you open it. Everyone in the chat is told.' : 'Saves this chat, its photos and voice notes in this browser, locked with your passphrase, so you can reopen it later. Everyone in the chat is told.'}</small>
         </span>
         <input type="checkbox" checked={!!chat.kept} onChange={toggle} />
         <span className="switch" />
@@ -479,7 +479,7 @@ function VaultSheet() {
         const { profile } = await unlockVault(pass);
         // saved chats belong to the vault's identity: switch to it and reload, which restores them
         saveSession({ id: profile.id, name: profile.name, avatar: profile.avatar });
-        location.replace(location.pathname);
+        location.replace(location.pathname + location.search);
         return;
       }
       await createVault(pass, currentProfile());
@@ -524,7 +524,7 @@ function ProfileSheet() {
       {vault === 'unlocked' && (
         <div className="vault-row">
           <span><Icon name="save" size={14} /> Saved chats are unlocked in this tab.</span>
-          <button className="btn sm" onClick={() => { lockVault(); sessionStorage.clear(); location.replace(location.pathname); }}>Lock and close</button>
+          <button className="btn sm" onClick={() => { lockVault(); sessionStorage.clear(); location.replace(location.pathname + location.search); }}>Lock and close</button>
         </div>
       )}
       <div className="row end"><button className="btn primary" onClick={save}>Save</button></div>

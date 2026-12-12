@@ -8,7 +8,8 @@ import {
 } from './crypto.js';
 import { getState, setState, subscribe, updateChat, updateMember, updateMessage, bumpChat, newChat, toast } from './store.js';
 import { ring, ringback, stopTones, blip } from './tones.js';
-import { saveChat, forgetChat, deleteVault, isUnlocked, saveProfile } from './vault.js';
+import { saveChat, forgetChat, deleteVault, isUnlocked, saveProfile, openDeviceVault } from './vault.js';
+import { EMBED } from './env.js';
 import { PUBLIC_URL, isHidden, onHostVisibility } from './env.js';
 import { TunedPeerConnection, AUDIO_CONSTRAINTS, CAMERA_CONSTRAINTS, SCREEN_CONSTRAINTS, setCallSize, readStats } from './rtc.js';
 
@@ -17,14 +18,25 @@ const SESSION_KEY = 'torrentory.messenger.session';
 
 export const BOT = new URLSearchParams(location.search).has('bot');
 const mem = new Map();
-const store = BOT ? { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), clear: () => mem.clear() } : sessionStorage;
+// The website keeps identity and chat keys for this tab only; the desktop app keeps them until you burn them
+const store = BOT ? { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) } : EMBED ? localStorage : sessionStorage;
+// Your name and picture are remembered on this device (both website and app) so you don't retype them
+const PROFILE_KEY = 'torrentory.messenger.profile';
+export function rememberedProfile() {
+  if (BOT) return null;
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || null; } catch { return null; }
+}
+function rememberProfile({ name, avatar }) {
+  if (BOT) return;
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, avatar: avatar || null })); } catch {}
+}
 export const events = new EventTarget(); // 'message', 'peer', 'stream': used by the test bot
 
 let ident = null;          // { sk, pk, pkB64, mid }
 const conns = new Map();   // chat id -> { room, action, keys, eph, peers, bins, chains, seenSent }
 let local = { audio: null, cam: null, screen: null };
 
-// ---------- session (sessionStorage only) ----------
+// ---------- session ----------
 export function loadSession() {
   try { const raw = store.getItem(SESSION_KEY); if (raw) return JSON.parse(raw); } catch {}
   return null;
@@ -46,6 +58,11 @@ export const myMid = () => ident?.mid;
 // plus any chats restored from the vault (with their saved history)
 export async function startApp({ saved = [] } = {}) {
   const s = ensureIdentity();
+  if (EMBED && !BOT && !isUnlocked()) {
+    // the app: reopen every kept chat with its history (or start keeping from now on)
+    const r = await openDeviceVault({ id: s.id, name: s.name, avatar: s.avatar }).catch(() => null);
+    if (r) { saved = [...saved, ...r.chats]; setState({ vault: 'unlocked' }); } else setState({ vault: 'locked' });
+  }
   const me = { mid: ident.mid, name: s.name, avatar: s.avatar, pkB64: ident.pkB64 };
   setState({ phase: 'app', me });
   for (const snap of saved) await openChat({ secret: snap.secret, name: snap.name }, { focus: false, saved: snap });
@@ -91,6 +108,9 @@ export async function openChat({ secret, name }, { focus = true, saved = null, e
     if (e.code === 'peer-connect-failed') toast('Could not reach someone directly (strict network). They may need another Wi-Fi.', 'warn', 7000);
   });
   if (focus) setActive(id);
+  // in the app every chat is kept (everyone is told) unless you turned that off for it
+  const entry = (loadSession()?.chats || []).find((x) => x.secret === secret);
+  if (EMBED && !test && !ephemeral && isUnlocked() && !getState().chats[id]?.kept && !entry?.nokeep) setKeep(true, id).catch(() => {});
   return id;
 }
 
@@ -126,8 +146,9 @@ export async function leaveChat(id = getState().active) {
 export async function burnAll() {
   for (const id of [...conns.keys()]) await leaveChat(id);
   await deleteVault();
-  store.clear();
-  location.replace(location.pathname);
+  store.removeItem(SESSION_KEY);
+  if (!BOT) localStorage.removeItem(PROFILE_KEY);
+  location.replace(location.pathname + location.search);
 }
 
 // ---------- wire ----------
@@ -390,6 +411,7 @@ export function markSeen(id = getState().active) {
 
 export function setProfile({ name, avatar }) {
   const s = saveSession({ name, avatar });
+  rememberProfile(s);
   saveProfile({ id: s.id, name: s.name, avatar: s.avatar }).catch(() => {});
   const st = getState();
   if (!st.me) return;
@@ -693,6 +715,7 @@ export async function setKeep(on, id = getState().active) {
   if (!chat || !!chat.kept === !!on) return;
   if (on && !isUnlocked()) throw new Error('vault locked');
   updateChat(id, { kept: !!on });
+  if (EMBED) saveSession((cur) => ({ chats: (cur.chats || []).map((x) => (x.secret === chat.secret ? { ...x, nokeep: !on || undefined } : x)) }));
   systemLine(id, on ? 'You’re keeping a copy of this chat. Everyone here was told.' : 'You stopped keeping a copy. It was deleted from this device.', on ? 'keep' : 'unkeep');
   broadcast(conn(id), { t: 'keep', on: !!on });
   if (on) await saveChat(snapshot(id)); else await forgetChat(id);

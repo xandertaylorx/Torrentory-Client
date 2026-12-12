@@ -62,7 +62,7 @@ const signature = file => {
 };
 const updaterManifest = {
   version,
-  notes: 'Messages now opens full window, like a standalone messenger. Use the Transfers button or ⌘1 to go back.',
+  notes: 'Messages now saves everything in the app: your profile, chats and history come back next time you open Torrentory, until you burn them. Everyone in a chat is told it is being kept.',
   pub_date: new Date().toISOString(),
   platforms: {
     'darwin-aarch64': { url: `${repo}/releases/download/v${version}/Torrentory-Client-macos-arm64.app.tar.gz`, signature: signature(`${updater}.sig`) },

@@ -3,7 +3,7 @@ import { Icon } from './icons.jsx';
 import { avatarSrc, randomSeeds } from '../lib/avatars.js';
 import { squareAvatar } from '../lib/media.js';
 import { unb64u, fromUtf8 } from '../lib/crypto.js';
-import { loadSession, saveSession, setProfile, startApp, openChat } from '../lib/session.js';
+import { loadSession, saveSession, setProfile, startApp, openChat, rememberedProfile } from '../lib/session.js';
 import { joinWithCode, normalizeCode, looksLikeCode } from '../lib/invite.js';
 import { toast, setState, useStore } from '../lib/store.js';
 import { unlockVault, deleteVault } from '../lib/vault.js';
@@ -72,9 +72,10 @@ export function parseHash() {
 
 export function Landing({ theme, toggleTheme }) {
   const session = loadSession();
+  const remembered = rememberedProfile();
   const target = parseHash();
-  const [name, setName] = useState(session?.name || '');
-  const [avatar, setAvatar] = useState(session?.avatar?.startsWith('p:') ? null : session?.avatar || null);
+  const [name, setName] = useState(session?.name || remembered?.name || '');
+  const [avatar, setAvatar] = useState(() => { const a = session?.avatar ?? remembered?.avatar; return a?.startsWith('p:') ? null : a || null; });
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const vault = useStore((s) => s.vault);
@@ -155,7 +156,7 @@ export function Landing({ theme, toggleTheme }) {
             <HowItWorks />
             <span className="sep">·</span>
             <span className="sig" />
-            <span>{EMBED ? 'Your profile lives in this app until you quit' : 'Your profile lives in this tab only'}</span>
+            <span>{EMBED ? 'Your profile and chats are saved in this app until you burn them' : 'Your name and picture are remembered on this device; chats live in this tab'}</span>
             <span className="spacer" />
             <span className="hide-sm">Torrentory, built by Crooli</span>
           </footer>
