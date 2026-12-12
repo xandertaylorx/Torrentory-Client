@@ -14,6 +14,8 @@ The desktop client lives at the repository root; the standalone Vercel website l
    TAURI_SIGNING_PRIVATE_KEY_PASSWORD='' npm run tauri -- build
    ```
 
+   On Xcode's ld-27106 linker, release-mode proc-macro libraries fail to load (`mis-aligned LINKEDIT string pool`, then `can't find crate for …_derive`). Prefix the build with `CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_DEBUG=true` to work around it; it only affects build-time macros, not the shipped binary.
+
    New builds are **not notarised**. Do not supply Apple notarisation credentials. The DMG is Developer ID signed, and the `.app.tar.gz` is separately signed for Tauri's updater. Keep the private key backed up securely: replacing it strands existing installations on the old key.
 4. Push the matching source to `main`, run **Build Windows installer** in Actions, and download its `torrentory-windows-x64` artifact. The workflow uses the `TAURI_SIGNING_PRIVATE_KEY` repository secret. It produces the versioned `.exe` and adjacent `.exe.sig`. The Windows installer does not have an Authenticode signature; its Tauri updater signature is mandatory.
 5. Prepare assets on macOS, supplying installers from the same source/version:
