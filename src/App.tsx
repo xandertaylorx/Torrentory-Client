@@ -1,6 +1,6 @@
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowDownToLine, Check, CheckCircle2, FilePlus2, Layers, MessageCircle, Plus, Search, Settings as SettingsIcon } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, Check, CheckCircle2, FilePlus2, Layers, MessageCircle, Plus, Search, Settings as SettingsIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppUpdater } from "./features/updates/AppUpdater";
 import { ProductTour } from "./features/tour/ProductTour";
@@ -171,7 +171,7 @@ export default function App() {
     }
   };
 
-  return <div className={`app-shell ${selectedItem ? "with-detail" : ""}`}>
+  return <div className={`app-shell ${selectedItem ? "with-detail" : ""} ${view === "messages" ? "messages-mode" : ""}`}>
     <aside className="sidebar" aria-label="Sidebar">
       <div className="sidebar-top" data-tauri-drag-region onMouseDown={dragWindow}><div className="sidebar-brand" data-tauri-drag-region><Logo /></div></div>
       <nav className="sidebar-nav" aria-label="Main">
@@ -204,7 +204,8 @@ export default function App() {
           {items.length === 0 ? <EmptyState onAdd={() => setAddOpen(true)} onPaste={async () => { const value = await navigator.clipboard.readText(); setIncoming({ kind: "magnet", value }); setAddOpen(true); }} /> : <section className="torrent-list" aria-label="Torrents" data-tour="library">{filtered.map((item) => { const mediaCount = detailsByTorrent[item.id]?.files.filter((file) => file.included && mediaKind(file.name)).length ?? 0; return <TorrentRow key={item.id} item={item} selected={selected === item.id} mediaCount={mediaCount} loadingMedia={loadingMedia === item.id} onSelect={() => setSelected(item.id)} onPlay={() => void playTorrent(item)} onPause={() => void mutate(() => pauseTorrent(item.id))} onResume={() => void mutate(() => resumeTorrent(item.id))} onRemove={(deleteFiles) => remove(item, deleteFiles)} />; })}{filtered.length === 0 && <div className="no-results">No torrents match this view.</div>}</section>}
         </div>
       </>}
-      {view === "messages" && <header className="page-head" data-tauri-drag-region onMouseDown={dragWindow}>
+      {view === "messages" && <header className="page-head messages-head" data-tauri-drag-region onMouseDown={dragWindow}>
+        <button className="button quiet back-button" onClick={() => showView("transfers")} title="Back to transfers (⌘1)"><ArrowLeft size={15} /> Transfers</button>
         <div className="page-title" data-tauri-drag-region><h1>Messages</h1><span>Peer-to-peer · end-to-end encrypted · no accounts</span></div>
       </header>}
       {messagesOpened && <MessagesView visible={view === "messages"} dark={dark} onUnread={setUnread} onRinging={setRinging} />}

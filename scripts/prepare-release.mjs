@@ -62,7 +62,7 @@ const signature = file => {
 };
 const updaterManifest = {
   version,
-  notes: 'Messages is built in: private, peer-to-peer, end-to-end encrypted chats and calls in the sidebar, with no accounts. Plus a redesigned app with a new sidebar, larger type, roomier rows and rounded, cleaner controls.',
+  notes: 'Messages now opens full window, like a standalone messenger. Use the Transfers button or ⌘1 to go back.',
   pub_date: new Date().toISOString(),
   platforms: {
     'darwin-aarch64': { url: `${repo}/releases/download/v${version}/Torrentory-Client-macos-arm64.app.tar.gz`, signature: signature(`${updater}.sig`) },
